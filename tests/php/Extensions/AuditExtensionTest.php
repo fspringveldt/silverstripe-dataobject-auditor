@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SilverStripe\DataObjectAuditor\Tests\Extensions;
 
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\DataObjectAuditor\Models\Audit;
-use SilverStripe\DataObjectAuditor\Models\AuditValue;
 use SilverStripe\DataObjectAuditor\Tests\Stubs\MockObject;
 
 /**
  * Class AuditExtensionTest
  */
-class AuditExtensionTest extends SapphireTest
+final class AuditExtensionTest extends SapphireTest
 {
     protected static $fixture_file = '../fixtures.yml';
 
@@ -18,7 +19,7 @@ class AuditExtensionTest extends SapphireTest
         MockObject::class
     ];
 
-    public function testNoAuditOnRecordInsert()
+    public function testNoAuditOnRecordInsert(): void
     {
         $mock = MockObject::create()
             ->setField('Field1', 'Field1Value')
@@ -31,7 +32,7 @@ class AuditExtensionTest extends SapphireTest
         ])->first());
     }
 
-    public function testAuditOnRecordUpdate()
+    public function testAuditOnRecordUpdate(): void
     {
         $mock = $this->objFromFixture(MockObject::class, 'test1');
         $prevVal = $mock->getField('Field1');
@@ -49,7 +50,7 @@ class AuditExtensionTest extends SapphireTest
         $this->assertEquals($auditRecord->last()->getField(Audit::DB_MUTATION_PEFORMED), 'update');
     }
 
-    public function testAuditOnRecordDelete()
+    public function testAuditOnRecordDelete(): void
     {
         $mock = $this->objFromFixture(MockObject::class, 'test2');
         $field1Val = $mock->getField('Field1');

@@ -1,21 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SilverStripe\DataObjectAuditor\Extensions;
 
+use SilverStripe\Core\Extension;
+use SilverStripe\ORM\ValidationException;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\DataObjectAuditor\Models\Audit;
 use SilverStripe\DataObjectAuditor\Models\AuditValue;
-use SilverStripe\ORM\DataExtension;
 use SilverStripe\ORM\DataObject;
 
 /**
  * Class AuditExtension
  */
-class AuditExtension extends DataExtension
+class AuditExtension extends Extension
 {
     use Configurable;
 
-    private static $audit_exclusions = [
+    private static array $audit_exclusions = [
         Audit::class,
         AuditValue::class
     ];
@@ -23,16 +26,14 @@ class AuditExtension extends DataExtension
     /**
      * Writes to the audit table after the item was deleted
      */
-    public function onAfterDelete()
+    public function onAfterDelete(): void
     {
-        parent::onAfterDelete();
-        $this->createAudit($this->owner->toMap());
+        $this->createAudit($this->getOwner()->toMap());
     }
 
-    public function onAfterWrite()
+    public function onAfterWrite(): void
     {
-        parent::onAfterWrite();
-        $baseChangedFields = $this->owner->getChangedFields(true, DataObject::CHANGE_VALUE);
+        $baseChangedFields = $this->getOwner()->getChangedFields(true, DataObject::CHANGE_VALUE);
          // A good guestimate is that if baseChangedFields contains an ID column, it's safe to assume
          // that it is an INSERT operation and thus shouldn't be audited.
         if (in_array('ID', array_keys($baseChangedFields))) {
@@ -43,6 +44,7 @@ class AuditExtension extends DataExtension
         foreach ($baseChangedFields as $key => $val) {
             $changedFields[$key] = $val['before'];
         }
+
         $this->createAudit($changedFields, 'update');
     }
 
@@ -50,11 +52,11 @@ class AuditExtension extends DataExtension
      * Writes the requisite Audit and AuditValue entries, provided they're not excluded of course.
      * @param array $record
      * @param string $mutation
-     * @throws \SilverStripe\ORM\ValidationException
+     * @throws ValidationException
      */
     protected function createAudit($record, $mutation = 'delete')
     {
-        $needle = get_class($this->owner);
+        $needle = $this->getOwner()::class;
         $hayStack = self::config()->get('audit_exclusions');
         // Early exit on exclusions
         if (in_array($needle, $hayStack)) {
@@ -62,8 +64,8 @@ class AuditExtension extends DataExtension
         }
 
         $auditId = Audit::create()->update([
-            Audit::DB_MODEL_NAME => $this->owner->getField('ClassName'),
-            Audit::DB_MODEL_ID => $this->owner->getField('ID'),
+            Audit::DB_MODEL_NAME => $this->getOwner()->getField('ClassName'),
+            Audit::DB_MODEL_ID => $this->getOwner()->getField('ID'),
             Audit::DB_MUTATION_PEFORMED => $mutation
         ])->write();
 
