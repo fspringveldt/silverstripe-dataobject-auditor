@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace SilverStripe\DataObjectAuditor\Models;
 
 use SilverStripe\ORM\DataObject;
@@ -13,23 +15,28 @@ use SilverStripe\Security\Security;
 class Audit extends DataObject
 {
     const DB_MODEL_NAME = 'ModelName';
+
     const DB_MODEL_ID = 'ModelID';
+
     const DB_MUTATION_PEFORMED = 'MutationPerformed';
+
     const HAS_MANY_AUDIT_VALUES = 'AuditValues';
+
     const HAS_ONE_DONE_BY = 'DoneBy';
+
     const DB_DONE_BY_ID = 'DoneByID';
 
-    private static $db = [
+    private static array $db = [
         self::DB_MODEL_NAME => 'Varchar(150)',
         self::DB_MODEL_ID => 'Int',
         self::DB_MUTATION_PEFORMED => 'Varchar(50)'
     ];
 
-    private static $has_one = [
+    private static array $has_one = [
         self::HAS_ONE_DONE_BY => Member::class
     ];
 
-    private static $indexes = [
+    private static array $indexes = [
         'inxModelAndID' => [
             'type' => 'index',
             'columns' => [self::DB_MODEL_NAME, self::DB_MODEL_ID]
@@ -37,13 +44,13 @@ class Audit extends DataObject
         self::DB_MUTATION_PEFORMED => true
     ];
 
-    private static $has_many = [
+    private static array $has_many = [
         self::HAS_MANY_AUDIT_VALUES => AuditValue::class
     ];
 
-    private static $table_name = 'DataObjectAuditor_Audit';
+    private static string $table_name = 'DataObjectAuditor_Audit';
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
         if (!$this->isInDB()) {
