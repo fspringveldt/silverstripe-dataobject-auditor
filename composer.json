@@ -24,7 +24,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "SilverStripe\\DataObjectAuditor\\Tests\\": "tests/"
+            "SilverStripe\\DataObjectAuditor\\Tests\\": "tests/php/"
         }
     },
     "extra": {
